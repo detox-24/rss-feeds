@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Feed of &#34;AJ ONeal&#34;</title>
+    <link>https://git.coolaj86.com/coolaj86</link>
+    <description>&lt;p dir=&#34;auto&#34;&gt;6&amp;#39;5 • Technophobic Technologist + Videographer • Go, Rust, Node / VanillaJS (@JSJabber), UX, Security, IoT. Canon 24mm 50mm.&lt;/p&gt;&#xA;</description>
+    <pubDate>Fri, 06 Mar 2026 07:08:54 +0000</pubDate>
+    <item>
+      <title>coolaj86 opened issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/issues/66&#34;&gt;coolaj86/telebit.js#66&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/issues/66</link>
+      <description>66#[doc] Protocol for currently deployed version#</description>
+      <content:encoded><![CDATA[<pre class="code-block"><code class="chroma language-sh display"><span class="nv">TELEBIT_RELAY_BASE_URL</span><span class="o">=</span><span class="s2">&#34;https://telebit.cloud&#34;</span>
+</code></pre><ol dir="auto">
+<li>
+<p dir="auto">Directives</p>
+<pre class="code-block"><code class="chroma language-sh display">curl --fail-with-body https://telebit.cloud/_apis/telebit.cloud/index.json
+</code></pre><pre class="code-block"><code class="chroma language-json display"><span class="p">{</span> <span class="nt">&#34;terms_of_service&#34;</span><span class="p">:</span> <span class="s2">&#34;:hostname/tos/&#34;</span>
+<span class="p">,</span> <span class="nt">&#34;api_host&#34;</span><span class="p">:</span> <span class="s2">&#34;api.:hostname&#34;</span>
+<span class="p">,</span> <span class="nt">&#34;pair_request&#34;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="nt">&#34;method&#34;</span><span class="p">:</span> <span class="s2">&#34;POST&#34;</span>
+  <span class="p">,</span> <span class="nt">&#34;pathname&#34;</span><span class="p">:</span> <span class="s2">&#34;api/telebit.cloud/pair_request&#34;</span>
+  <span class="p">}</span>
+<span class="p">,</span> <span class="nt">&#34;tunnel&#34;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="nt">&#34;method&#34;</span><span class="p">:</span> <span class="s2">&#34;wss&#34;</span>
+  <span class="p">,</span> <span class="nt">&#34;pathname&#34;</span><span class="p">:</span> <span class="s2">&#34;&#34;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></li>
+<li>
+<p dir="auto">Pair Request (to <code>directives.pair_request.pathname</code>)</p>
+<ul dir="auto">
+<li><code>scope</code> would be domains and ports to be requested, but that&#39;s not used</li>
+<li><code>otp</code> is generated client-side</li>
+</ul>
+<pre class="code-block"><code class="chroma language-sh display"><span class="nv">a_email</span><span class="o">=</span><span class="s2">&#34;jdoe@example.com&#34;</span>
+<span class="nv">b_otp</span><span class="o">=</span><span class="s2">&#34;1234&#34;</span>
+<span class="nv">b_hostname</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">&#34;</span>
+<span class="nv">b_os_type</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>uname -s<span class="k">)</span><span class="s2">&#34;</span>
+<span class="nv">b_os_platform</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>uname -s <span class="p">|</span> tr <span class="s1">&#39;[:upper:]&#39;</span> <span class="s1">&#39;[:lower:]&#39;</span><span class="k">)</span><span class="s2">&#34;</span>
+<span class="nv">b_os_release</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>uname -r<span class="k">)</span><span class="s2">&#34;</span>
+<span class="nv">b_os_arch</span><span class="o">=</span><span class="s2">&#34;</span><span class="k">$(</span>uname -m<span class="k">)</span><span class="s2">&#34;</span>
+
+curl --fail-with-body https://telebit.cloud/api/telebit.cloud/pair_request <span class="se">\
+</span><span class="se"></span>   --dump-header ./headers.txt <span class="se">\
+</span><span class="se"></span>   -H <span class="s1">&#39;Content-Type: application/json&#39;</span> <span class="se">\
+</span><span class="se"></span>   --data-binary <span class="s1">&#39;{
+</span><span class="s1">      &#34;subject&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">a_email</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;subject_scheme&#34;: &#34;mailto&#34;,
+</span><span class="s1">      &#34;scope&#34;: &#34;&#34;,
+</span><span class="s1">      &#34;otp&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_otp</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;hostname&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_hostname</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;os_type&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_os_type</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;os_platform&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_os_platform</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;os_release&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_os_release</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;os_arch&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_os_arch</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;
+</span><span class="s1">   }&#39;</span>
+</code></pre><p dir="auto">The response looks like:<br/>
+(note: this <em>should</em> have included the connect URL... oops!)</p>
+<pre class="code-block"><code class="chroma language-json display"><span class="p">{</span>
+  <span class="nt">&#34;domains&#34;</span><span class="p">:</span> <span class="p">[],</span>
+  <span class="nt">&#34;ports&#34;</span><span class="p">:</span> <span class="p">[],</span>
+  <span class="nt">&#34;aud&#34;</span><span class="p">:</span> <span class="s2">&#34;telebit.cloud&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;iat&#34;</span><span class="p">:</span> <span class="mi">1761510171</span><span class="p">,</span>
+  <span class="nt">&#34;id&#34;</span><span class="p">:</span> <span class="s2">&#34;xxxxxxxxxxxxxxxxxxxxxxxx&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;sub&#34;</span><span class="p">:</span> <span class="s2">&#34;jdoe@example.com&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;pin&#34;</span><span class="p">:</span> <span class="s2">&#34;1234&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;hostname&#34;</span><span class="p">:</span> <span class="s2">&#34;telebyte&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os&#34;</span><span class="p">:</span> <span class="s2">&#34;Linux&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_type&#34;</span><span class="p">:</span> <span class="s2">&#34;Linux&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_platform&#34;</span><span class="p">:</span> <span class="s2">&#34;linux&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_release&#34;</span><span class="p">:</span> <span class="s2">&#34;6.8.12-15-pve&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_arch&#34;</span><span class="p">:</span> <span class="s2">&#34;x86_64&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;jwt&#34;</span><span class="p">:</span> <span class="s2">&#34;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ0ZWxlYml0LmNsb3VkIiwiZG9tYWlucyI6W10sImhvc3RuYW1lIjoidGVsZWJ5dGUiLCJpYXQiOjE3NjE1MTAxNzEsImlkIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4Iiwib3MiOiJMaW51eCIsIm9zX2FyY2giOiJ4ODZfNjQiLCJvc19wbGF0Zm9ybSI6ImxpbnV4Iiwib3NfcmVsZWFzZSI6IjYuOC4xMi0xNS1wdmUiLCJvc190eXBlIjoiTGludXgiLCJwaW4iOiIwMDAwIiwicG9ydHMiOltdLCJzdWIiOiJqZG9lQGV4YW1wbGUuY29tIn0K.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&#34;</span>
+<span class="p">}</span>
+</code></pre><p dir="auto">The JWT looks like:</p>
+<pre class="code-block"><code class="chroma language-json display"><span class="p">{</span>
+  <span class="nt">&#34;header&#34;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="nt">&#34;alg&#34;</span><span class="p">:</span> <span class="s2">&#34;HS256&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;typ&#34;</span><span class="p">:</span> <span class="s2">&#34;JWT&#34;</span>
+  <span class="p">},</span>
+  <span class="nt">&#34;claims&#34;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="nt">&#34;aud&#34;</span><span class="p">:</span> <span class="s2">&#34;telebit.cloud&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;domains&#34;</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="nt">&#34;hostname&#34;</span><span class="p">:</span> <span class="s2">&#34;telebyte&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;iat&#34;</span><span class="p">:</span> <span class="mi">1761510171</span><span class="p">,</span>
+    <span class="nt">&#34;id&#34;</span><span class="p">:</span> <span class="s2">&#34;xxxxxxxxxxxxxxxxxxxxxxxx&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;os&#34;</span><span class="p">:</span> <span class="s2">&#34;Linux&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;os_arch&#34;</span><span class="p">:</span> <span class="s2">&#34;x86_64&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;os_platform&#34;</span><span class="p">:</span> <span class="s2">&#34;linux&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;os_release&#34;</span><span class="p">:</span> <span class="s2">&#34;6.8.12-15-pve&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;os_type&#34;</span><span class="p">:</span> <span class="s2">&#34;Linux&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;pin&#34;</span><span class="p">:</span> <span class="s2">&#34;1234&#34;</span><span class="p">,</span>
+    <span class="nt">&#34;ports&#34;</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="nt">&#34;sub&#34;</span><span class="p">:</span> <span class="s2">&#34;jdoe@example.com&#34;</span>
+  <span class="p">},</span>
+  <span class="nt">&#34;signature&#34;</span><span class="p">:</span> <span class="s2">&#34;XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&#34;</span>
+<span class="p">}</span>
+</code></pre></li>
+<li>
+<p dir="auto">Connect to websocket<br/>
+note: the tunnel is constructed from the index.json <code>tunnel</code> and <code>api_host</code> <br/>
+the actual protocol is described at <a href="https://git.coolaj86.com/coolaj86/proxy-packer.js" data-markdown-generated-content="" rel="nofollow">https://git.coolaj86.com/coolaj86/proxy-packer.js</a></p>
+<pre class="code-block"><code class="chroma language-sh display">wss://api.telebit.cloud/
+</code></pre></li>
+<li>
+<p dir="auto">Pair State Polling (from <code>Link</code> or <code>Location</code> response header)</p>
+<pre class="code-block"><code class="chroma language-sh display"><span class="c1"># ex https://mgmtjs.telebit.io/api/telebit.cloud/pair_state/xxxxxxxxxxxxxxxxxxxxxxxx</span>
+<span class="c1"># note: you must manually remove the trailing \r of the \r\n</span>
+<span class="nv">b_url</span><span class="o">=</span><span class="k">$(</span>grep -i <span class="s1">&#39;Location&#39;</span> ./headers.txt <span class="p">|</span> cut -d<span class="s1">&#39; &#39;</span> -f2 <span class="p">|</span> tr -d <span class="s1">&#39;\r&#39;</span><span class="k">)</span>
+
+curl --fail-with-body <span class="s2">&#34;</span><span class="si">${</span><span class="nv">b_url</span><span class="si">}</span><span class="s2">&#34;</span> <span class="se">\
+</span><span class="se"></span>   --dump-header ./headers.txt
+</code></pre><p dir="auto">The status can change from <code>pending</code> to <code>ready</code> (browser sent correct otp) to <code>complete</code> (websocket accepted)</p>
+<pre class="code-block"><code class="chroma language-json display"><span class="p">{</span>
+  <span class="nt">&#34;status&#34;</span><span class="p">:</span> <span class="s2">&#34;pending&#34;</span>
+<span class="p">}</span>
+</code></pre></li>
+<li>
+<p dir="auto">Pair Info (requested from the web browser)</p>
+<pre class="code-block"><code class="chroma language-sh display"><span class="nv">a_magic</span><span class="o">=</span><span class="s2">&#34;************************&#34;</span>
+
+curl --fail-with-body <span class="s2">&#34;https://api.telebit.cloud/api/telebit.cloud/pair_request/</span><span class="si">${</span><span class="nv">a_magic</span><span class="si">}</span><span class="s2">&#34;</span>
+</code></pre><pre class="code-block"><code class="chroma language-json display"><span class="p">{</span>
+  <span class="nt">&#34;id&#34;</span><span class="p">:</span> <span class="s2">&#34;xxxxxxxxxxxxxxxxxxxxxxxx&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;scope&#34;</span><span class="p">:</span> <span class="s2">&#34;&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;hostname&#34;</span><span class="p">:</span> <span class="s2">&#34;telebyte&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_type&#34;</span><span class="p">:</span> <span class="s2">&#34;Linux&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_platform&#34;</span><span class="p">:</span> <span class="s2">&#34;linux&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_release&#34;</span><span class="p">:</span> <span class="s2">&#34;6.8.12-15-pve&#34;</span><span class="p">,</span>
+  <span class="nt">&#34;os_arch&#34;</span><span class="p">:</span> <span class="s2">&#34;x64&#34;</span>
+<span class="p">}</span>
+</code></pre></li>
+<li>
+<p dir="auto">Pair Code (sent by web browser)</p>
+<pre class="code-block"><code class="chroma language-sh display"><span class="nv">a_magic</span><span class="o">=</span><span class="s2">&#34;************************&#34;</span>
+<span class="nv">a_code</span><span class="o">=</span><span class="s2">&#34;1234&#34;</span>
+
+curl --fail-with-body https://api.telebit.cloud/api/telebit.cloud/pair_code/ <span class="se">\
+</span><span class="se"></span>--dump-header ./headers-pair.txt <span class="se">\
+</span><span class="se"></span>-H <span class="s1">&#39;Content-Type: application/json&#39;</span> <span class="se">\
+</span><span class="se"></span>   --data-binary <span class="s1">&#39;{
+</span><span class="s1">      &#34;magic&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">a_magic</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;pin&#34;: &#34;&#39;</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">code</span><span class="si">}</span><span class="s2">&#34;</span><span class="s1">&#39;&#34;,
+</span><span class="s1">      &#34;agree_tos&#34;: true
+</span><span class="s1">   }&#39;</span>
+</code></pre><p dir="auto">note: the idea of giving the token back to the browser was for an admin portal which was never built</p>
+<pre class="code-block"><code class="chroma language-json display"><span class="p">{</span>
+   <span class="nt">&#34;id&#34;</span><span class="p">:</span> <span class="s2">&#34;xxxxxxxxxxxxxxxxxxxxxxxx&#34;</span><span class="p">,</span>
+   <span class="nt">&#34;iat&#34;</span><span class="p">:</span> <span class="mi">1761515714</span><span class="p">,</span>
+   <span class="nt">&#34;sub&#34;</span><span class="p">:</span> <span class="s2">&#34;jdoe@example.com&#34;</span><span class="p">,</span>
+   <span class="nt">&#34;iss&#34;</span><span class="p">:</span> <span class="s2">&#34;telebit.cloud&#34;</span><span class="p">,</span>
+   <span class="nt">&#34;aud&#34;</span><span class="p">:</span> <span class="s2">&#34;telebit.cloud&#34;</span><span class="p">,</span>
+   <span class="nt">&#34;domains&#34;</span><span class="p">:</span> <span class="p">[</span>
+      <span class="s2">&#34;silly-rabbit-42.telebit.io&#34;</span>
+   <span class="p">],</span>
+   <span class="nt">&#34;ports&#34;</span><span class="p">:</span> <span class="p">[</span>
+      <span class="mi">65535</span>
+   <span class="p">],</span>
+   <span class="nt">&#34;jwt&#34;</span><span class="p">:</span> <span class="s2">&#34;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ0ZWxlYml0LmNsb3VkIiwiZG9tYWlucyI6WyJzaWxseS1yYWJiaXQtNDIudGVsZWJpdC5pbyJdLCJpYXQiOjE3NjE1MTU3MTQsImlkIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4IiwiaXNzIjoidGVsZWJpdC5jbG91ZCIsInBvcnRzIjpbNjU1MzVdLCJzdWIiOiJqZG9lQGV4YW1wbGUuY29tIn0K.ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ&#34;</span>
+<span class="p">}</span>
+</code></pre></li>
+</ol>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22537: https://git.coolaj86.com/coolaj86/telebit.js/issues/66</guid>
+      <pubDate>Sun, 26 Oct 2025 20:35:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/stable&#34;&gt;stable&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3&#34;&gt;445e08c4d26ea971950f36eb6731fb87555ad6a3&lt;/a&gt;&#xA;chore: bump version to v0.20.251025</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3" rel="nofollow">445e08c4d26ea971950f36eb6731fb87555ad6a3</a>
+chore: bump version to v0.20.251025]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22535: https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3</guid>
+      <pubDate>Sun, 26 Oct 2025 06:06:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/master&#34;&gt;master&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3&#34;&gt;445e08c4d26ea971950f36eb6731fb87555ad6a3&lt;/a&gt;&#xA;chore: bump version to v0.20.251025</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3" rel="nofollow">445e08c4d26ea971950f36eb6731fb87555ad6a3</a>
+chore: bump version to v0.20.251025]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22533: https://git.coolaj86.com/coolaj86/telebit.js/commit/445e08c4d26ea971950f36eb6731fb87555ad6a3</guid>
+      <pubDate>Sun, 26 Oct 2025 06:06:09 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed tag &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025&#34;&gt;v0.20.251025&lt;/a&gt; to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22534: https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025</guid>
+      <pubDate>Sun, 26 Oct 2025 06:06:09 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed tag &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025&#34;&gt;v0.20.251025&lt;/a&gt; to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22532: https://git.coolaj86.com/coolaj86/telebit.js/src/tag/v0.20.251025</guid>
+      <pubDate>Sun, 26 Oct 2025 06:04:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 merged pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/pulls/63&#34;&gt;coolaj86/telebit.js#63&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/pulls/63</link>
+      <description>ref!: update to node v18.20</description>
+      <content:encoded><![CDATA[ref!: update to node v18.20]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22530: https://git.coolaj86.com/coolaj86/telebit.js/pulls/63</guid>
+      <pubDate>Sun, 26 Oct 2025 06:02:25 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/fix-systemd-user-unit&#34;&gt;fix-systemd-user-unit&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805&#34;&gt;63977d29353454a8a394b4e3bab1d31d7ff69805&lt;/a&gt;&#xA;ref!: update to node v18.20</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805" rel="nofollow">63977d29353454a8a394b4e3bab1d31d7ff69805</a>
+ref!: update to node v18.20]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22531: https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805</guid>
+      <pubDate>Sun, 26 Oct 2025 06:02:25 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/master&#34;&gt;master&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&#34;&gt;7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&lt;/a&gt;&#xA;fix(systemd): don&amp;#39;t use system-only values for user unit</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526" rel="nofollow">7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</a>
+fix(systemd): don&#39;t use system-only values for user unit]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22529: https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</guid>
+      <pubDate>Sun, 26 Oct 2025 06:01:30 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/stable&#34;&gt;stable&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&#34;&gt;7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&lt;/a&gt;&#xA;fix(systemd): don&amp;#39;t use system-only values for user unit</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526" rel="nofollow">7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</a>
+fix(systemd): don&#39;t use system-only values for user unit]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22528: https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</guid>
+      <pubDate>Sun, 26 Oct 2025 06:01:23 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 opened issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/issues/65&#34;&gt;coolaj86/telebit.js#65&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/issues/65</link>
+      <description>65#The Missing Manual#</description>
+      <content:encoded><![CDATA[<h1 id="user-content-install" dir="auto">Install</h1>
+<pre class="code-block"><code class="chroma language-sh display">curl https://get.telebit.io/ <span class="p">|</span> bash
+</code></pre><h1 id="user-content-manage" dir="auto">Manage</h1>
+<pre class="code-block"><code class="chroma language-sh display"><span class="c1"># User</span>
+systemctl --user daemon-reload
+systemctl --user restart telebit
+journalctl --user -xef --unit telebit
+
+<span class="c1"># System</span>
+systemctl daemon-reload
+systemctl restart telebit
+journalctl -xef --unit telebit
+</code></pre><h1 id="user-content-unistall" dir="auto">Unistall</h1>
+<pre class="code-block"><code class="chroma language-sh display"><span class="c1"># User</span>
+rm -rf <span class="se">\
+</span><span class="se"></span>   ~/telebit <span class="se">\
+</span><span class="se"></span>   ~/Applications/ <span class="se">\
+</span><span class="se"></span>   ~/.cache/node-gyp/ <span class="se">\
+</span><span class="se"></span>   ~/.npm/_cacache <span class="se">\
+</span><span class="se"></span>   ~/.npm/_logs <span class="se">\
+</span><span class="se"></span>   ~/.config/telebit/ <span class="se">\
+</span><span class="se"></span>   ~/.local/share/telebit <span class="se">\
+</span><span class="se"></span>   ~/.config/systemd/user/
+
+<span class="c1"># System</span>
+rm -rf <span class="se">\
+</span><span class="se"></span>   ~/telebit <span class="se">\
+</span><span class="se"></span>   /opt/telebit <span class="se">\
+</span><span class="se"></span>   ~/.cache/node-gyp/ <span class="se">\
+</span><span class="se"></span>   ~/.npm/_cacache <span class="se">\
+</span><span class="se"></span>   ~/.npm/_logs <span class="se">\
+</span><span class="se"></span>   ~/.config/telebit/ <span class="se">\
+</span><span class="se"></span>   ~/.local/share/telebit <span class="se">\
+</span><span class="se"></span>   /etc/systemd/system/default.target.wants/telebit.service <span class="se">\
+</span><span class="se"></span>   /etc/systemd/system/multi-user.target.wants/telebit.service <span class="se">\
+</span><span class="se"></span>   /etc/systemd/system/telebit.service
+</code></pre>]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22527: https://git.coolaj86.com/coolaj86/telebit.js/issues/65</guid>
+      <pubDate>Sun, 26 Oct 2025 05:57:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/ref-node-v18&#34;&gt;ref-node-v18&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>/coolaj86/telebit.js/compare/55cc3406bf4f45338f8d002c2c11f07496bfbe2c...63977d29353454a8a394b4e3bab1d31d7ff69805</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805&#34;&gt;63977d29353454a8a394b4e3bab1d31d7ff69805&lt;/a&gt;&#xA;ref!: update to node v18.20&#xA;&#xA;&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&#34;&gt;7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&lt;/a&gt;&#xA;fix(systemd): don&amp;#39;t use system-only values for user unit</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/63977d29353454a8a394b4e3bab1d31d7ff69805" rel="nofollow">63977d29353454a8a394b4e3bab1d31d7ff69805</a>
+ref!: update to node v18.20
+
+<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526" rel="nofollow">7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</a>
+fix(systemd): don&#39;t use system-only values for user unit]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22526: /coolaj86/telebit.js/compare/55cc3406bf4f45338f8d002c2c11f07496bfbe2c...63977d29353454a8a394b4e3bab1d31d7ff69805</guid>
+      <pubDate>Sun, 26 Oct 2025 05:45:25 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 created pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/pulls/64&#34;&gt;coolaj86/telebit.js#64&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/pulls/64</link>
+      <description>64#fix(systemd): don&#39;t use system-only values for user unit#</description>
+      <content:encoded><![CDATA[<p dir="auto">We&#39;ve been using a few system unit files in the user units, so they haven&#39;t worked in years.</p>
+<p dir="auto">This fixes that.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22525: https://git.coolaj86.com/coolaj86/telebit.js/pulls/64</guid>
+      <pubDate>Sun, 26 Oct 2025 05:40:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 created branch &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/fix-systemd-user-unit&#34;&gt;fix-systemd-user-unit&lt;/a&gt; in &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/src/branch/fix-systemd-user-unit</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22523: https://git.coolaj86.com/coolaj86/telebit.js/src/branch/fix-systemd-user-unit</guid>
+      <pubDate>Sun, 26 Oct 2025 05:40:08 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/fix-systemd-user-unit&#34;&gt;fix-systemd-user-unit&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&#34;&gt;7bc2193d09fe3dbbe641b3485d3ad6eaf7792526&lt;/a&gt;&#xA;fix(systemd): don&amp;#39;t use system-only values for user unit</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526" rel="nofollow">7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</a>
+fix(systemd): don&#39;t use system-only values for user unit]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22524: https://git.coolaj86.com/coolaj86/telebit.js/commit/7bc2193d09fe3dbbe641b3485d3ad6eaf7792526</guid>
+      <pubDate>Sun, 26 Oct 2025 05:40:08 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 created pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/pulls/63&#34;&gt;coolaj86/telebit.js#63&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/pulls/63</link>
+      <description>63#ref!: update to node v18.20#</description>
+      <content:encoded><![CDATA[<p dir="auto">v10.12 is hopelessly old and unsupported by new distros.</p>
+<p dir="auto">v18 is the oldest version that can be installed from webi, so that&#39;s a decent place to start.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22522: https://git.coolaj86.com/coolaj86/telebit.js/pulls/63</guid>
+      <pubDate>Sun, 26 Oct 2025 04:27:49 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 created branch &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/ref-node-v18&#34;&gt;ref-node-v18&lt;/a&gt; in &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/src/branch/ref-node-v18</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22520: https://git.coolaj86.com/coolaj86/telebit.js/src/branch/ref-node-v18</guid>
+      <pubDate>Sun, 26 Oct 2025 04:25:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 pushed to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/src/branch/ref-node-v18&#34;&gt;ref-node-v18&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js&#34;&gt;coolaj86/telebit.js&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/telebit.js/commit/55cc3406bf4f45338f8d002c2c11f07496bfbe2c</link>
+      <description>&lt;a href=&#34;https://git.coolaj86.com/coolaj86/telebit.js/commit/55cc3406bf4f45338f8d002c2c11f07496bfbe2c&#34;&gt;55cc3406bf4f45338f8d002c2c11f07496bfbe2c&lt;/a&gt;&#xA;ref!: update to node v18.20</description>
+      <content:encoded><![CDATA[<a href="https://git.coolaj86.com/coolaj86/telebit.js/commit/55cc3406bf4f45338f8d002c2c11f07496bfbe2c" rel="nofollow">55cc3406bf4f45338f8d002c2c11f07496bfbe2c</a>
+ref!: update to node v18.20]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22521: https://git.coolaj86.com/coolaj86/telebit.js/commit/55cc3406bf4f45338f8d002c2c11f07496bfbe2c</guid>
+      <pubDate>Sun, 26 Oct 2025 04:25:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 commented on pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8&#34;&gt;coolaj86/go-serviceman#8&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8#issuecomment-2181</link>
+      <description>reduce size&#xA;&#xA;&lt;p dir=&#34;auto&#34;&gt;Reduced the size A LOT: &lt;a href=&#34;https://github.com/bnnanet/serviceman&#34; rel=&#34;nofollow&#34;&gt;https://github.com/bnnanet/serviceman&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+      <content:encoded><![CDATA[reduce size
+
+<p dir="auto">Reduced the size A LOT: <a href="https://github.com/bnnanet/serviceman" rel="nofollow">https://github.com/bnnanet/serviceman</a>.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22500: https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8#issuecomment-2181</guid>
+      <pubDate>Thu, 12 Dec 2024 17:04:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 closed pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8&#34;&gt;coolaj86/go-serviceman#8&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8#issuecomment-2180</link>
+      <description>reduce size</description>
+      <content:encoded><![CDATA[reduce size]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22499: https://git.coolaj86.com/coolaj86/go-serviceman/pulls/8#issuecomment-2180</guid>
+      <pubDate>Thu, 12 Dec 2024 17:04:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 commented on issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/11&#34;&gt;coolaj86/go-serviceman#11&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/11#issuecomment-2178</link>
+      <description>bug: windows de-allocation&#xA;&#xA;&lt;p dir=&#34;auto&#34;&gt;If we ever update the Windows version, it will probably be adding PowerShell support to &lt;a href=&#34;https://github.com/bnnanet/serviceman&#34; rel=&#34;nofollow&#34;&gt;https://github.com/bnnanet/serviceman&lt;/a&gt;. Closing.&lt;/p&gt;&#xA;</description>
+      <content:encoded><![CDATA[bug: windows de-allocation
+
+<p dir="auto">If we ever update the Windows version, it will probably be adding PowerShell support to <a href="https://github.com/bnnanet/serviceman" rel="nofollow">https://github.com/bnnanet/serviceman</a>. Closing.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22497: https://git.coolaj86.com/coolaj86/go-serviceman/issues/11#issuecomment-2178</guid>
+      <pubDate>Thu, 12 Dec 2024 17:04:06 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 closed issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/11&#34;&gt;coolaj86/go-serviceman#11&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/11#issuecomment-2179</link>
+      <description>bug: windows de-allocation</description>
+      <content:encoded><![CDATA[bug: windows de-allocation]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22498: https://git.coolaj86.com/coolaj86/go-serviceman/issues/11#issuecomment-2179</guid>
+      <pubDate>Thu, 12 Dec 2024 17:04:06 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 closed issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/3&#34;&gt;coolaj86/go-serviceman#3&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/3#issuecomment-2177</link>
+      <description>serviceman remove</description>
+      <content:encoded><![CDATA[serviceman remove]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22496: https://git.coolaj86.com/coolaj86/go-serviceman/issues/3#issuecomment-2177</guid>
+      <pubDate>Thu, 12 Dec 2024 17:03:27 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 commented on issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/3&#34;&gt;coolaj86/go-serviceman#3&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/3#issuecomment-2176</link>
+      <description>serviceman remove&#xA;&#xA;&lt;p dir=&#34;auto&#34;&gt;We now have &lt;code&gt;stop&lt;/code&gt; and &lt;code&gt;disable&lt;/code&gt; &lt;a href=&#34;https://github.com/bnnanet/serviceman&#34; rel=&#34;nofollow&#34;&gt;https://github.com/bnnanet/serviceman&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p dir=&#34;auto&#34;&gt;It would be trivial to add &lt;code&gt;remove&lt;/code&gt; if that still necessary.&lt;/p&gt;&#xA;&lt;p dir=&#34;auto&#34;&gt;Speak now or forever hold your peace.&lt;/p&gt;&#xA;</description>
+      <content:encoded><![CDATA[serviceman remove
+
+<p dir="auto">We now have <code>stop</code> and <code>disable</code> <a href="https://github.com/bnnanet/serviceman" rel="nofollow">https://github.com/bnnanet/serviceman</a>.</p>
+<p dir="auto">It would be trivial to add <code>remove</code> if that still necessary.</p>
+<p dir="auto">Speak now or forever hold your peace.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22495: https://git.coolaj86.com/coolaj86/go-serviceman/issues/3#issuecomment-2176</guid>
+      <pubDate>Thu, 12 Dec 2024 17:03:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 closed issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/10&#34;&gt;coolaj86/go-serviceman#10&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/10#issuecomment-2175</link>
+      <description>[feature] restart</description>
+      <content:encoded><![CDATA[[feature] restart]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22494: https://git.coolaj86.com/coolaj86/go-serviceman/issues/10#issuecomment-2175</guid>
+      <pubDate>Thu, 12 Dec 2024 17:00:58 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 commented on issue &lt;a href=&#34;https://git.coolaj86.com/coolaj86/go-serviceman/issues/10&#34;&gt;coolaj86/go-serviceman#10&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/go-serviceman/issues/10#issuecomment-2174</link>
+      <description>[feature] restart&#xA;&#xA;&lt;p dir=&#34;auto&#34;&gt;Added to &lt;a href=&#34;https://github.com/bnnanet/serviceman&#34; rel=&#34;nofollow&#34;&gt;https://github.com/bnnanet/serviceman&lt;/a&gt;.&lt;/p&gt;&#xA;</description>
+      <content:encoded><![CDATA[[feature] restart
+
+<p dir="auto">Added to <a href="https://github.com/bnnanet/serviceman" rel="nofollow">https://github.com/bnnanet/serviceman</a>.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22493: https://git.coolaj86.com/coolaj86/go-serviceman/issues/10#issuecomment-2174</guid>
+      <pubDate>Thu, 12 Dec 2024 17:00:57 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 synced commits to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types&#34;&gt;doc-add-types&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js&#34;&gt;coolaj86/ajquery.js&lt;/a&gt; from mirror</title>
+      <link>https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22480: https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types</guid>
+      <pubDate>Sat, 31 Aug 2024 01:23:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 synced new reference &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types&#34;&gt;doc-add-types&lt;/a&gt; to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js&#34;&gt;coolaj86/ajquery.js&lt;/a&gt; from mirror</title>
+      <link>https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22481: https://git.coolaj86.com/coolaj86/ajquery.js/src/doc-add-types</guid>
+      <pubDate>Sat, 31 Aug 2024 01:23:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 commented on pull request &lt;a href=&#34;https://git.coolaj86.com/coolaj86/asn1.js/pulls/1&#34;&gt;coolaj86/asn1.js#1&lt;/a&gt;</title>
+      <link>https://git.coolaj86.com/coolaj86/asn1.js/pulls/1#issuecomment-2173</link>
+      <description>comment out console.error&#xA;&#xA;&lt;p dir=&#34;auto&#34;&gt;This is in at &lt;a href=&#34;https://github.com/therootcompany/asn1.js&#34; data-markdown-generated-content=&#34;&#34; rel=&#34;nofollow&#34;&gt;https://github.com/therootcompany/asn1.js&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p dir=&#34;auto&#34;&gt;I need to go back and make this repo to be a pull mirror.&lt;/p&gt;&#xA;</description>
+      <content:encoded><![CDATA[comment out console.error
+
+<p dir="auto">This is in at <a href="https://github.com/therootcompany/asn1.js" data-markdown-generated-content="" rel="nofollow">https://github.com/therootcompany/asn1.js</a></p>
+<p dir="auto">I need to go back and make this repo to be a pull mirror.</p>
+]]></content:encoded>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22479: https://git.coolaj86.com/coolaj86/asn1.js/pulls/1#issuecomment-2173</guid>
+      <pubDate>Fri, 30 Aug 2024 19:55:18 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 synced new reference &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.2&#34;&gt;refs/tags/v3.0.2&lt;/a&gt; to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js&#34;&gt;coolaj86/ajquery.js&lt;/a&gt; from mirror</title>
+      <link>https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.2</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22476: https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.2</guid>
+      <pubDate>Fri, 30 Aug 2024 01:02:17 +0000</pubDate>
+    </item>
+    <item>
+      <title>coolaj86 synced commits to &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.3&#34;&gt;refs/tags/v3.0.3&lt;/a&gt; at &lt;a href=&#34;https://git.coolaj86.com/coolaj86/ajquery.js&#34;&gt;coolaj86/ajquery.js&lt;/a&gt; from mirror</title>
+      <link>https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.3</link>
+      <description></description>
+      <author>coolaj86</author>
+      <guid isPermaLink="false">22477: https://git.coolaj86.com/coolaj86/ajquery.js/src/refs/tags/v3.0.3</guid>
+      <pubDate>Fri, 30 Aug 2024 01:02:17 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
